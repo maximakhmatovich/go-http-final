@@ -61,7 +61,7 @@ func TestCafeCount(t *testing.T) {
 		{0, 0},
 		{1, 1},
 		{2, 2},
-		{100, 100},
+		{100, min(100, len(cafeList["moscow"]))},
 	}
 
 	for _, v := range requests {
@@ -78,20 +78,7 @@ func TestCafeCount(t *testing.T) {
 
 		cafe := strings.Split(strings.TrimSpace(response.Body.String()), ",")
 
-		switch v.count {
-		case 0:
-			assert.Equal(t, v.expect, len(cafe))
-		case 1:
-			assert.Equal(t, v.expect, len(cafe))
-		case 2:
-			assert.Equal(t, v.expect, len(cafe))
-		case 100:
-			if len(cafeList["moscow"]) < v.expect {
-				assert.Equal(t, len(cafeList["moscow"]), len(cafe))
-			} else {
-				assert.Equal(t, v.expect, len(cafe))
-			}
-		}
+		assert.Len(t, cafe, v.expect)
 	}
 }
 
@@ -122,9 +109,10 @@ func TestCafeSearch(t *testing.T) {
 
 		cafe := strings.Split(strings.TrimSpace(response.Body.String()), ",")
 
+		assert.Len(t, cafe, v.expect)
+
 		for _, k := range cafe {
-			assert.Equal(t, true, strings.Contains(strings.ToLower(k), strings.ToLower(v.search)))
-			assert.Equal(t, v.expect, len(cafe))
+			assert.Contains(t, strings.ToLower(k), strings.ToLower(v.search))
 		}
 	}
 }
